@@ -107,6 +107,56 @@ def fig19():
     print("19-negmatov: fig1.png, fig2.png")
 
 
+def fig39():
+    d = ROOT / "works" / "39-mamatkulov"
+    d.mkdir(parents=True, exist_ok=True)
+
+    labels = ["Пересортица при\nкомплектации", "Недостачи\nтовара",
+              "Повреждение\nтовара", "Скидки и\nкомпенсации"]
+    vals = [1.9, 1.1, 0.8, 0.6]
+    colors = ["#4472C4", "#ED7D31", "#A5A5A5", "#FFC000"]
+    fig, ax = plt.subplots(figsize=(7.0, 4.4), dpi=150)
+    w, _ = ax.pie(vals, colors=colors, startangle=90,
+                  wedgeprops=dict(width=0.42, edgecolor="white"))
+    total = sum(vals)
+    ax.legend(w, [f"{l.replace(chr(10), ' ')} — {v:.1f} млн руб. ({v/total*100:.1f} %)"
+                  for l, v in zip(labels, vals)],
+              loc="center left", bbox_to_anchor=(0.9, 0.5), frameon=False, fontsize=9)
+    ax.set(aspect="equal")
+    ax.set_title("Структура потерь от ошибок распределения, 2024 г.", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(d / "fig1.png", bbox_inches="tight")
+    plt.close(fig)
+
+    fig, ax1 = plt.subplots(figsize=(7.0, 4.2), dpi=150)
+    bars = ax1.bar(range(len(vals)), vals, width=0.55,
+                   color=["#4472C4", "#ED7D31", "#A5A5A5", "#FFC000"])
+    ax1.bar_label(bars, fmt="%.1f", fontsize=10)
+    ax1.set_xticks(range(len(vals)))
+    ax1.set_xticklabels(["Пересортица", "Недостачи", "Повреждения", "Просрочка"],
+                        fontsize=9)
+    ax1.set_ylabel("млн руб.")
+    ax1.set_ylim(0, 2.3)
+    cum, s = [], 0
+    for v in vals:
+        s += v
+        cum.append(s / total * 100)
+    ax2 = ax1.twinx()
+    ax2.plot(range(len(vals)), cum, color="#C00000", marker="o", linewidth=2)
+    for x, y in zip(range(len(vals)), cum):
+        ax2.annotate(f"{y:.1f} %", (x, y), textcoords="offset points",
+                     xytext=(6, 6), fontsize=9, color="#C00000")
+    ax2.set_ylabel("накопленная доля, %")
+    ax2.set_ylim(0, 115)
+    ax1.grid(axis="y", linestyle=":", alpha=0.5)
+    ax1.set_title("Диаграмма Парето потерь от ошибок распределения", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(d / "fig2.png", bbox_inches="tight")
+    plt.close(fig)
+    print("39-mamatkulov: fig1.png, fig2.png")
+
+
 if __name__ == "__main__":
     fig45()
     fig19()
+    fig39()
